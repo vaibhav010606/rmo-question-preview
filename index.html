@@ -388,14 +388,11 @@
       }
       article.append(footer);
 
-      if (question.solution || question.solution_images.length) {
+      const workedSolutionScans = question.exercise === 'Worked Examples' ? question.solution_images : [];
+      if (question.solution || workedSolutionScans.length) {
         const box = create('div', 'solution-box');
-        if (question.solution) {
-          box.append(maths(create('div', 'prose'), question.solution));
-          appendSourceImages(box, question.solution_images, question, 'Solution', 'View printed solution or answer key');
-        } else {
-          box.append(...diagrams(question.solution_images, question, 'Solution'));
-        }
+        if (question.solution) box.append(maths(create('div', 'prose'), question.solution));
+        appendSourceImages(box, workedSolutionScans, question, 'Solution', 'View worked solution scan');
         const toggle = create('button', 'sol-toggle');
         toggle.type = 'button';
         function update(open) {
