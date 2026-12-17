@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Browse Inequalities.">
+<title>Inequalities</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .toolbar {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .title p { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #334155;
+    }
+    button { cursor: pointer; }
+    button:hover { background: #f8fafc; }
+    button.active-blue { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+    button.active-green { border-color: #10b981; background: #ecfdf5; color: #047857; }
+    button.primary { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 500; }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    }
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .pill.green { background: #ecfdf5; color: #047857; }
+    .pill.amber { background: #fffbeb; color: #92400e; }
+    .stem {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #0f172a;
+      margin-bottom: 16px;
+    }
+    .qnum { font-weight: 700; margin-right: 6px; }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .options { grid-template-columns: 1fr; }
+    }
+    .opt {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      background: #fff;
+    }
+    .opt.correct {
+      border-color: #10b981;
+      background: rgba(236, 253, 245, 0.75);
+    }
+    .opt-key { font-weight: 600; margin-right: 8px; }
+    .footer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ans-label { font-size: 14px; color: #334155; }
+    .ans-val { font-weight: 700; color: #047857; }
+    .sol-toggle {
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+    }
+    .solution-box {
+      margin-top: 16px;
+      background: rgba(248, 250, 252, 0.9);
+      border-left: 3px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #1e293b;
+    }
+    .diagram-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .diagram-wrap img {
+      max-height: 260px;
+      width: auto;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .json-box {
+      margin-top: 14px;
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .katex { font-size: 1.04em; }
+
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .skip { position: absolute; left: 16px; top: 16px; transform: translateY(-160%); z-index: 30; padding: 8px 12px; border-radius: 8px; background: white; color: #1d4ed8; }
+    .skip:focus { transform: none; }
+    .controls select { max-width: 240px; min-width: 0; }
+    input, select, button { font-family: inherit; min-height: 32px; }
+    .card { min-width: 0; scroll-margin-top: 150px; }
+    .questions { display: grid; gap: 18px; min-width: 0; }
+    .pill { overflow-wrap: anywhere; }
+    .qnum { color: inherit; text-decoration: none; }
+    .qnum:hover { text-decoration: underline; }
+    .prose { overflow-wrap: anywhere; white-space: pre-wrap; overflow-x: auto; }
+    .stem, .opt, .solution-box { font-size: .9375rem; line-height: 1.5rem; }
+    .stem { font-size: 1rem; line-height: 1.7; }
+    .solution-box { border: 1px solid #dbeafe; border-left-width: 3px; border-left-color: #2563eb; border-radius: 8px; }
+    .solution-box p:first-child, .passage p:first-child { margin-top: 0; }
+    .passage, .notes { margin: 12px 0; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+    .notes { font-size: .875rem; color: #334155; }
+    .notes summary { width: fit-content; color: #334155; cursor: pointer; }
+    .answer-unavailable, .card-meta, .page-label { color: #475569; font-size: .75rem; }
+    .card-meta { margin: 0 0 12px; overflow-wrap: anywhere; }
+    .diagram-wrap img { display: block; max-width: 100%; height: auto; object-fit: contain; }
+    .diagram-wrap a { min-width: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: .875rem; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border: 1px solid #e2e8f0; }
+    th { background: #f8fafc; }
+    .pager { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .pager button:disabled { opacity: .45; cursor: default; }
+    .empty { padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; background: #fff; }
+    .katex-error { color: #a52821; }
+    .bank-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: .875rem; }
+    .bank-links a { text-decoration: underline; text-underline-offset: 2px; }
+    @media (max-width: 720px) {
+      header { position: static; }
+      .title, .controls { width: 100%; }
+      .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls input, .controls select, .controls button { width: 100%; max-width: none; }
+      #search, #chapter, #exercise { grid-column: 1 / -1; }
+      .card { padding: 16px; scroll-margin-top: 16px; }
+    }
+</style>
+</head>
+<body>
+<a class="skip" href="#questions">Skip to questions</a>
+<header>
+  <div class="toolbar">
+    <div class="title">
+      <h1>Inequalities</h1>
+      <p id="count" aria-live="polite">Loading questions…</p>
+      <a href="../">Pathfinder Pre-RMO question bank</a>
+    </div>
+    <form class="controls" role="search" aria-label="Question filters">
+      <input type="search" id="search" aria-label="Search questions" placeholder="Search questions…" />
+      <select id="chapter" aria-label="Chapter"><option value="">All chapters</option></select>
+      <select id="exercise" aria-label="Exercise"><option value="">All exercises</option></select>
+      <button id="solutions" type="button" aria-pressed="false">Show solutions</button>
+      <button id="export" type="button" class="primary">Export JSON</button>
+    </form>
+  </div>
+</header>
+<main>
+  <nav class="pager" aria-label="Results pages">
+    <button type="button" data-page="previous">Previous</button>
+    <span class="page-label" data-page-label></span>
+    <button type="button" data-page="next">Next</button>
+  </nav>
+  <section id="questions" class="questions" aria-label="Questions" tabindex="-1"></section>
+  <p id="empty" class="empty" hidden>No questions match. Try changing the search or filters.</p>
+  <nav class="pager" aria-label="More results pages">
+    <button type="button" data-page="previous">Previous</button>
+    <span class="page-label" data-page-label></span>
+    <button type="button" data-page="next">Next</button>
+  </nav>
+</main>
+<script type="application/json" id="question-data">[{"id":1,"uid":"ineq-ch05-embedded-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":1,"part_no":null,"page":2,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"If $x^2y^3=6$, find the least value of $3x+4y$ for positive values of $x$ and $y$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":10,"solution":"We have $x^2y^3=6$.\nHence $\\left(\\frac{3x}{2}\\right)^2\\left(\\frac{4y}{3}\\right)^3=6\\left(\\frac{3}{2}\\right)^2\\left(\\frac{4}{3}\\right)^3=32$.\nThese are five positive factors with constant product. Their sum is least when all five are equal, by AM-GM.\nThus $\\frac{3x}{2}=\\frac{4y}{3}$ and $\\left(\\frac{3x}{2}\\right)^5=32=2^5$.\nTherefore $\\frac{3x}{2}=\\frac{4y}{3}=2$, and $3x+4y=2(2)+3(2)=10$. This occurs at $x=\\frac{4}{3},y=\\frac{3}{2}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":2,"uid":"ineq-ch05-embedded-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":2,"part_no":null,"page":4,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For all positive reals $a,b,c,d$, prove that $\\frac{1}{a}+\\frac{1}{b}+\\frac{4}{c}+\\frac{16}{d}\\ge\\frac{64}{a+b+c+d}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Consider the sets $(\\sqrt{a},\\sqrt{b},\\sqrt{c},\\sqrt{d})$ and $(\\frac{1}{\\sqrt{a}},\\frac{1}{\\sqrt{b}},\\frac{2}{\\sqrt{c}},\\frac{4}{\\sqrt{d}})$.\nBy Cauchy-Schwarz, $(1+1+2+4)^2\\le(a+b+c+d)\\left(\\frac{1}{a}+\\frac{1}{b}+\\frac{4}{c}+\\frac{16}{d}\\right)$.\nDivide by $a+b+c+d>0$ to obtain the result. Equality holds for $a:b:c:d=1:1:2:4$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":3,"uid":"ineq-ch05-embedded-q03","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":3,"part_no":null,"page":7,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c,d$ are four positive real numbers such that $abcd=1$, then prove that $(1+a)(1+b)(1+c)(1+d)\\ge16$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By AM-GM, $\\frac{1+a}{2}\\ge\\sqrt{a}$, $\\frac{1+b}{2}\\ge\\sqrt{b}$, $\\frac{1+c}{2}\\ge\\sqrt{c}$, and $\\frac{1+d}{2}\\ge\\sqrt{d}$.\nMultiplying gives $(1+a)(1+b)(1+c)(1+d)\\ge16\\sqrt{abcd}=16$. Equality occurs at $a=b=c=d=1$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":4,"uid":"ineq-ch05-embedded-q04","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":4,"part_no":null,"page":8,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b$ are positive real numbers, then prove that $a^bb^a\u003c\\left(\\frac{a+b}{2}\\right)^{a+b}\u003ca^ab^b$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Non-strict inequalities; strict if $a\\ne b$.","solution":"By weighted AM-GM, $\\frac{ba+ab}{a+b}\\ge(a^bb^a)^{\\frac{1}{a+b}}$.\nAlso $\\frac{a+b}{2}\\ge\\frac{2ab}{a+b}$ by AM-HM. Raising to $a+b$ gives the first non-strict inequality.\nUsing weighted AM-GM on $\\frac{1}{a},\\frac{1}{b}$ with weights $a,b$, we get $\\frac{2}{a+b}\\ge\\left(\\frac{1}{a^ab^b}\\right)^{\\frac{1}{a+b}}$.\nTaking reciprocals and raising to $a+b$ gives $\\left(\\frac{a+b}{2}\\right)^{a+b}\\le a^ab^b$. Equality in both occurs exactly when $a=b$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The printed strict inequalities require $a\\ne b$; alternatively replace both $\u003c$ signs with $\\le$.","solution_note":null},{"id":5,"uid":"ineq-ch05-embedded-q05","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":5,"part_no":null,"page":10,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $m>1$, show that $2^m+4^m+6^m+\\cdots+(2n)^m>n(n+1)^m$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for integers $n>1$.","solution":"For $m>1$, the function $t^m$ is strictly convex on the positive reals. Applying the arithmetic mean of powers inequality,\n$\\frac{2^m+4^m+\\cdots+(2n)^m}{n}>\\left(\\frac{2+4+\\cdots+2n}{n}\\right)^m=(n+1)^m$ for $n>1$.\nMultiply by $n$. For $n=1$ both sides are $2^m$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"For strict inequality assume $n>1$; equality holds for $n=1$.","solution_note":null},{"id":6,"uid":"ineq-ch05-embedded-q06","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":6,"part_no":null,"page":11,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are different positive rationals, then show that $\\frac{bc}{a^3}+\\frac{ca}{b^3}+\\frac{ab}{c^3}>\\frac{1}{a}+\\frac{1}{b}+\\frac{1}{c}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Apply the weighted mean of powers inequality for exponent $-3$, weights $bc,ca,ab$ and variables $a,b,c$.\n$\\frac{bc\\cdot a^{-3}+ca\\cdot b^{-3}+ab\\cdot c^{-3}}{bc+ca+ab}>\\left(\\frac{3abc}{bc+ca+ab}\\right)^{-3}$.\nThus $\\frac{bc}{a^3}+\\frac{ca}{b^3}+\\frac{ab}{c^3}>\\frac{(bc+ca+ab)^4}{27a^3b^3c^3}$.\nAM-GM gives $\\frac{bc+ca+ab}{3}>(a^2b^2c^2)^{\\frac{1}{3}}$.\nCubing and multiplying by $\\frac{1}{a}+\\frac{1}{b}+\\frac{1}{c}=\\frac{bc+ca+ab}{abc}$ gives $\\frac{(bc+ca+ab)^4}{27a^3b^3c^3}>\\frac{1}{a}+\\frac{1}{b}+\\frac{1}{c}$. Combine the inequalities.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":7,"uid":"ineq-ch05-embedded-q07","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":7,"part_no":null,"page":12,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For positive real numbers $a,b,c$, prove that $a^3+b^3+c^3\\ge a^2b+b^2c+c^2a$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"The sequences $(a^2,b^2,c^2)$ and $(a,b,c)$ have the same order when sorted. By rearrangement, the sum of products with corresponding terms is at least the sum obtained by cyclically permuting the second sequence.\nThus $a^2a+b^2b+c^2c\\ge a^2b+b^2c+c^2a$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":8,"uid":"ineq-ch05-embedded-q08","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":8,"part_no":null,"page":13,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $x_1,x_2,\\ldots,x_n$ and $y_1,y_2,\\ldots,y_n$ are any two sets of positive numbers, then by using Tchebychev inequality prove that $\\left(\\sum_{i=1}^n\\frac{x_i}{y_i}\\right)\\left(\\sum_{i=1}^n\\frac{y_i}{x_i}\\right)\\ge n^2$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Reorder pairs so that $\\frac{x_1}{y_1}\\le\\cdots\\le\\frac{x_n}{y_n}$. Then the reciprocals are oppositely ordered.\nBy Chebyshev for oppositely sorted sequences, $\\left(\\sum_i\\frac{x_i}{y_i}\\right)\\left(\\sum_i\\frac{y_i}{x_i}\\right)\\ge n\\sum_i\\frac{x_i}{y_i}\\frac{y_i}{x_i}=n^2$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":9,"uid":"ineq-ch05-embedded-q09","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Worked examples in chapter","question_no":9,"part_no":null,"page":14,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Prove that $\\frac{1\\cdot3\\cdot5\\cdots(2n-1)}{2\\cdot4\\cdot6\\cdots2n}>\\frac{1}{n+1}$, where $n$ is a positive integer.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for $n>1$; equality for $n=1$.","solution":"Let $a_i=\\frac{1}{2i}$. Expansion of the product yields $\\prod_{i=1}^n(1+a_i)>1+\\sum_{i=1}^n a_i$ for $n>1$.\nBy AM-HM, $\\sum_{i=1}^n\\frac{1}{2i}>\\frac{n^2}{2+4+\\cdots+2n}=\\frac{n}{n+1}$ for $n>1$.\nTherefore $\\frac{3\\cdot5\\cdots(2n+1)}{2\\cdot4\\cdots2n}>\\frac{2n+1}{n+1}$. Divide by $2n+1$.\nFor $n=1$ direct substitution gives equality.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Strict inequality needs $n>1$.","solution_note":"The source asserts $\\sum_i\\frac{1}{2i}\u003c1$, which fails for large $n$; product expansion gives the needed lower bound without that assumption."},{"id":10,"uid":"ineq-ch05-examples-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":1,"part_no":null,"page":17,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are positive real numbers and not all equal, then prove that $(a+b+c)(bc+ca+ab)>9abc$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Expand the difference:\n$(a+b+c)(bc+ca+ab)-9abc=a(b^2+c^2)+b(c^2+a^2)+c(a^2+b^2)-6abc$\n$=a(b-c)^2+b(c-a)^2+c(a-b)^2>0$, since at least one squared difference is nonzero.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":11,"uid":"ineq-ch05-examples-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":2,"part_no":null,"page":17,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are positive real numbers, any two of which are together greater than the third, prove that $\\frac{1}{b+c-a}+\\frac{1}{c+a-b}+\\frac{1}{a+b-c}>\\frac{1}{a}+\\frac{1}{b}+\\frac{1}{c}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Non-strict inequality; strict unless $a=b=c$.","solution":"All denominators are positive. By AM-HM, $\\frac{1}{c+a-b}+\\frac{1}{a+b-c}\\ge\\frac{4}{(c+a-b)+(a+b-c)}=\\frac{2}{a}$.\nSimilarly $\\frac{1}{a+b-c}+\\frac{1}{b+c-a}\\ge\\frac{2}{b}$ and $\\frac{1}{b+c-a}+\\frac{1}{c+a-b}\\ge\\frac{2}{c}$.\nAdd and divide by 2. Equality in all three occurs exactly when $a=b=c$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Exclude $a=b=c$, or change $>$ to $\\ge$.","solution_note":null},{"id":12,"uid":"ineq-ch05-examples-q03","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":3,"part_no":null,"page":17,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are all positive reals and $n\\ge0$ or $n\\le-1$, prove that $a^n(a-b)(a-c)+b^n(b-a)(b-c)+c^n(c-a)(c-b)\\ge0$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"For $n>0$, symmetry allows $a\\ge b\\ge c$. Then $a^n(a-b)(a-c)\\ge b^n(a-b)(b-c)$ and $c^n(c-a)(c-b)\\ge0$. Adding proves the result.\nFor $n=0$, the sum is $a^2+b^2+c^2-ab-bc-ca=\\frac{1}{2}((a-b)^2+(b-c)^2+(c-a)^2)\\ge0$.\nFor $n\\le-1$, write $n=-m-1$, $m\\ge0$ and set $a=\\frac{1}{\\alpha},b=\\frac{1}{\\beta},c=\\frac{1}{\\gamma}$. The sum becomes $\\frac{1}{\\alpha\\beta\\gamma}\\sum_{\\mathrm{cyc}}\\alpha^m(\\alpha-\\beta)(\\alpha-\\gamma)\\ge0$ by the preceding case.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":13,"uid":"ineq-ch05-examples-q04","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":4,"part_no":null,"page":18,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"Find the least value of $2\\log_{10}x-\\log_x(0.01)$, for $x>1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":4,"solution":"$2\\log_{10}x-\\log_x(10^{-2})=2\\log_{10}x+\\frac{2}{\\log_{10}x}$.\nLet $t=\\log_{10}x>0$. The expression is $2(t+\\frac{1}{t})$.\nAM-GM gives $t+\\frac{1}{t}\\ge2$, with equality at $t=1$. Thus the minimum is 4 at $x=10$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":14,"uid":"ineq-ch05-examples-q05","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":5,"part_no":null,"page":18,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Show that $n^n>1\\cdot3\\cdot5\\cdots(2n-1)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for integer $n>1$.","solution":"For $n>1$, the positive odd integers $1,3,\\ldots,2n-1$ are not all equal. Their arithmetic mean is $\\frac{1+3+\\cdots+(2n-1)}{n}=\\frac{n^2}{n}=n$.\nBy strict AM-GM, $n>\\sqrt[n]{1\\cdot3\\cdots(2n-1)}$. Raising to $n$ proves the result.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Assume integer $n>1$; equality holds at $n=1$.","solution_note":null},{"id":15,"uid":"ineq-ch05-examples-q06","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":6,"part_no":null,"page":19,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a_1,a_2,\\ldots,a_n$ are positive and $(n-1)s=a_1+a_2+\\cdots+a_n$, prove that $a_1a_2\\cdots a_n\\ge(n-1)^n(s-a_1)(s-a_2)\\cdots(s-a_n)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"False as stated; true if $s\\ge\\max_i a_i$.","solution":"Counterexample: take $n=4$, $(a_1,a_2,a_3,a_4)=(5,5,1,1)$, hence $s=4$. The left side is 25 and the right side is $3^4(-1)^2(3)^2=729$.\nCorrected proof: assume each $s-a_i\\ge0$. The sum of all $s-a_j$ except the $i$th is $(n-1)s-\\sum_{j\\ne i}a_j=a_i$.\nAM-GM gives $\\frac{a_i}{n-1}\\ge\\left(\\prod_{j\\ne i}(s-a_j)\\right)^{\\frac{1}{n-1}}$.\nMultiplying over all $i$ gives the desired inequality.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The printed problem omits a nonnegativity condition on $s-a_i$. Add $n\\ge2$ and $s\\ge\\max_i a_i$.","solution_note":"The source AM-GM method is valid under the corrected hypothesis."},{"id":16,"uid":"ineq-ch05-examples-q07","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":7,"part_no":null,"page":19,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For any positive integer $n$, prove that $\\left(1+\\frac{1}{n}\\right)^n\u003c\\left(1+\\frac{1}{n+1}\\right)^{n+1}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"For $0\u003ca\u003cb$, $b^{n+1}-a^{n+1}=(b-a)(b^n+ab^{n-1}+\\cdots+a^n)\u003c(b-a)(n+1)b^n$.\nSet $a=1+\\frac{1}{n+1}$ and $b=1+\\frac{1}{n}$. Then $(n+1)(b-a)=\\frac{1}{n}$.\nHence $b^{n+1}-a^{n+1}\u003c\\frac{1}{n} b^n$, so $b^n(b-\\frac{1}{n})\u003ca^{n+1}$. Since $b-\\frac{1}{n}=1$, the claim follows.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":17,"uid":"ineq-ch05-examples-q08","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":8,"part_no":null,"page":20,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For any positive integer $n$, prove that $(2n)!\u003c[n(n+1)]^n$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for $n>1$; equality at $n=1$.","solution":"Write $(2n)!=2^n(1\\cdot3\\cdots(2n-1))(1\\cdot2\\cdots n)$.\nFor $n>1$, AM-GM yields $1\\cdot3\\cdots(2n-1)\u003c\\left(\\frac{n^2}{n}\\right)^n=n^n$ and $n!\u003c\\left(\\frac{n(n+1)}{2n}\\right)^n$.\nTherefore $(2n)!\u003c2^nn^n\\left(\\frac{n+1}{2}\\right)^n=[n(n+1)]^n$.\nAt $n=1$ both sides equal 2.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Change “positive integer” to “integer $n>1$” for the printed strict inequality.","solution_note":null},{"id":18,"uid":"ineq-ch05-examples-q09","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":9,"part_no":null,"page":21,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If the sum of the sides of a triangle is given, then prove that the area is greatest when the triangle is equilateral.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $a,b,c$ be its sides and $a+b+c=2s$. By Heron, $\\Delta^2=s(s-a)(s-b)(s-c)$.\nThe sum $(s-a)+(s-b)+(s-c)=s$ is constant. The factors are positive and by AM-GM their product is greatest when $s-a=s-b=s-c$. Thus the area is greatest when $a=b=c$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":"The printed solution incorrectly uses multiplication rather than addition in stating the constant sum; corrected here."},{"id":19,"uid":"ineq-ch05-examples-q10","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Solved Examples","question_no":10,"part_no":null,"page":21,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"Find the greatest value of $xyz$ for positive values of $x,y,z$, subject to the condition $yz+zx+xy=12$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":8,"solution":"By AM-GM, $(yz)(zx)(xy)\\le\\left(\\frac{yz+zx+xy}{3}\\right)^3=4^3=64$.\nSince the left side is $(xyz)^2$, $xyz\\le8$. Equality holds when $yz=zx=xy=4$, that is, $x=y=z=2$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":20,"uid":"ineq-ch05-ex1-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 1 - IOQM / Pre-RMO Previous Year Questions","question_no":1,"part_no":null,"page":21,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"Find the number of integer solutions to $\\left||x|-2020\\right|\u003c5$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":18,"solution":"The inequality is equivalent to $-5\u003c|x|-2020\u003c5$, hence $2015\u003c|x|\u003c2025$.\nThus $x$ belongs to $\\{-2024,-2023,\\ldots,-2016\\}\\cup\\{2016,2017,\\ldots,2024\\}$.\nEach set contains 9 integers, giving $9+9=18$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label IOQM-2021.","solution_note":null},{"id":21,"uid":"ineq-ch05-ex1-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 1 - IOQM / Pre-RMO Previous Year Questions","question_no":2,"part_no":null,"page":21,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"What is the largest positive integer $n$ such that $\\frac{a^2}{\\frac{b}{29}+\\frac{c}{31}}+\\frac{b^2}{\\frac{c}{29}+\\frac{a}{31}}+\\frac{c^2}{\\frac{a}{29}+\\frac{b}{31}}\\ge n(a+b+c)$ holds for all positive real numbers $a,b,c$?","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":14,"solution":"By Cauchy-Schwarz in Engel form, the left side is at least $\\frac{(a+b+c)^2}{(a+b+c)(\\frac{1}{29}+\\frac{1}{31})}=\\frac{899}{60}(a+b+c)$.\nAt $a=b=c>0$ equality holds, so the optimal real coefficient is $\\frac{899}{60}=14+\\frac{59}{60}$. The greatest integer not exceeding it is 14.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label Pre-RMO-2019.","solution_note":"The first denominator in the hint is misprinted as b/39; the question and subsequent calculation use b/29. Equality at equal variables establishes the sharp coefficient."},{"id":22,"uid":"ineq-ch05-ex2-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":1,"part_no":null,"page":21,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c\\in\\mathbb R$, $a^2+b^2+c^2=1$, then prove that $-\\frac{1}{2}\\le ab+bc+ca\\le1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"From $(a-b)^2+(b-c)^2+(c-a)^2\\ge0$, we obtain $a^2+b^2+c^2\\ge ab+bc+ca$, hence the upper bound 1.\nAlso $(a+b+c)^2=1+2(ab+bc+ca)\\ge0$, giving the lower bound $-\\frac{1}{2}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":23,"uid":"ineq-ch05-ex2-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":2,"part_no":null,"page":21,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are sides of a triangle, show that $\\frac{1}{a+b},\\frac{1}{b+c},\\frac{1}{c+a}$ are also sides of a triangle.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Without loss of generality let $a\\ge b\\ge c$. Then $\\frac{1}{b+c}$ is the largest of the three proposed sides.\nBy AM-HM, $\\frac{1}{a+b}+\\frac{1}{a+c}\\ge\\frac{4}{2a+b+c}>\\frac{1}{b+c}$, because $2a+b+c\u003c3(b+c)$ (as $a\u003cb+c$).\nThus the largest side is smaller than the sum of the other two, which suffices.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":24,"uid":"ineq-ch05-ex2-q03","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":3,"part_no":null,"page":21,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are real numbers such that $0\\le a,b,c\\le1$, prove that $\\frac{a}{1+bc}+\\frac{b}{1+ac}+\\frac{c}{1+ab}\\le2$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By symmetry assume $0\\le a\\le b\\le c\\le1$. Since $bc\\ge ab$ and $ac\\ge ab$, the left side is at most $\\frac{a+b+c}{1+ab}$.\nNow $(1-a)(1-b)\\ge0$ gives $a+b\\le1+ab$. Thus $a+b+c\\le2+ab\\le2(1+ab)$. Dividing proves the bound.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":25,"uid":"ineq-ch05-ex2-q04","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":4,"part_no":null,"page":21,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are sides of a triangle, prove that $\\frac{a}{b+c}+\\frac{b}{c+a}+\\frac{c}{a+b}\u003c2$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Because $a\u003cb+c$, $\\frac{a}{b+c}\u003c\\frac{2a}{a+b+c}$. Cyclically the other two fractions are bounded by $\\frac{2b}{a+b+c}$ and $\\frac{2c}{a+b+c}$.\nAdding yields the strict upper bound 2.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":26,"uid":"ineq-ch05-ex2-q05","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":5,"part_no":null,"page":21,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c$ be the sides of a triangle. Prove that $\\frac{a}{b+c-a}+\\frac{b}{c+a-b}+\\frac{c}{a+b-c}\\ge3$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Set $x=b+c-a,y=c+a-b,z=a+b-c$, all positive. Then $a=\\frac{y+z}{2}$, $b=\\frac{z+x}{2}$, $c=\\frac{x+y}{2}$.\nThe sum is $\\frac{1}{2}(\\frac{y}{x}+\\frac{x}{y}+\\frac{z}{x}+\\frac{x}{z}+\\frac{z}{y}+\\frac{y}{z})\\ge\\frac{1}{2}(2+2+2)=3$, by AM-GM.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":27,"uid":"ineq-ch05-ex2-q06","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":6,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $\\frac{1}{x}+\\frac{1}{y}+\\frac{1}{z}=1$ for $x,y,z>0$, prove that $(x-1)(y-1)(z-1)\\ge8$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Each reciprocal lies strictly between 0 and 1. Divide the required inequality by $xyz$.\n$1-\\frac{1}{x}=\\frac{1}{y}+\\frac{1}{z}\\ge\\frac{2}{\\sqrt{yz}}$ by AM-GM. Similarly $1-\\frac{1}{y}\\ge\\frac{2}{\\sqrt{zx}}$ and $1-\\frac{1}{z}\\ge\\frac{2}{\\sqrt{xy}}$.\nMultiplication gives $(1-\\frac{1}{x})(1-\\frac{1}{y})(1-\\frac{1}{z})\\ge\\frac{8}{xyz}$. Multiply back by $xyz$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":28,"uid":"ineq-ch05-ex2-q07","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":7,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For $a,b>0$, prove that $\\sqrt[n+1]{ab^n}\\le\\frac{a+nb}{n+1}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Apply AM-GM to the $n+1$ numbers consisting of $a$ and $n$ copies of $b$. Their product is $ab^n$ and their sum is $a+nb$, giving the result.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The printing leaves the domain of $n$ implicit. Assume $n$ is a positive integer (or use weighted AM-GM for real $n\\ge0$).","solution_note":null},{"id":29,"uid":"ineq-ch05-ex2-q08","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":8,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a$ is any real number, show that $\\frac{a^2}{1+a^4}\\le\\frac{1}{2}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"The denominator is positive. The claim is equivalent to $2a^2\\le1+a^4$, or $(a^2-1)^2\\ge0$. Equality holds for $a=\\pm1$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":30,"uid":"ineq-ch05-ex2-q09","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":9,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are lengths of the sides of a triangle, prove that $(a+b+c)^3\\ge27(a+b-c)(b+c-a)(c+a-b)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"The factors on the right are positive by the triangle inequalities. Their sum is $a+b+c$. By AM-GM, their product is at most $\\left(\\frac{a+b+c}{3}\\right)^3$. Multiply by 27.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":31,"uid":"ineq-ch05-ex2-q10","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":10,"part_no":null,"page":22,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"If $x,y\\in\\mathbb R^+$ and $x+y=8$, find the minimum value of $\\left(1+\\frac{1}{x}\\right)\\left(1+\\frac{1}{y}\\right)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":1.5625,"solution":"Expand to obtain $1+\\frac{x+y+1}{xy}=1+\\frac{9}{xy}$.\nBy AM-GM, $xy\\le(\\frac{x+y}{2})^2=16$ with equality when $x=y=4$.\nThe least value is $1+\\frac{9}{16}=\\frac{25}{16}=1.5625$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":32,"uid":"ineq-ch05-ex2-q11","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":11,"part_no":null,"page":22,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"Find the minimum value of $\\frac{4+9x^2\\sin^2 x}{x\\sin x}$ for $0\u003cx\u003c\\pi$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":12,"solution":"Put $t=x\\sin x>0$. Then the expression is $\\frac{4}{t}+9t\\ge2\\sqrt{36}=12$.\nEquality requires $t=\\frac{2}{3}$. The continuous function $x\\sin x$ is 0 at $x=0$ and equals $\\frac{\\pi}{2}>\\frac{2}{3}$ at $x=\\frac{\\pi}{2}$, so it attains $\\frac{2}{3}$ at some interior point. Thus 12 is attained.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":"The source obtains the lower bound via AM-GM; continuity verifies the equality condition is attainable."},{"id":33,"uid":"ineq-ch05-ex2-q12","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":12,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a_1,a_2,\\ldots,a_n$ be positive real numbers such that $a_1a_2\\cdots a_n=1$. Prove that $(1+a_1)(1+a_2)\\cdots(1+a_n)\\ge2^n$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"For each $i$, AM-GM gives $1+a_i\\ge2\\sqrt{a_i}$. Multiplying all inequalities yields $\\prod_i(1+a_i)\\ge2^n\\sqrt{\\prod_i a_i}=2^n$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":34,"uid":"ineq-ch05-ex2-q13","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":13,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $n$ is a positive integer greater than 1, prove that $\\sqrt{1}+\\sqrt{2}+\\cdots+\\sqrt{n}\u003cn\\sqrt{\\frac{n+1}{2}}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By strict Cauchy-Schwarz, $(\\sqrt{1}+\\sqrt{2}+\\cdots+\\sqrt{n})^2\u003cn(1+2+\\cdots+n)=\\frac{n^2(n+1)}{2}$, because the square roots are not all equal. Taking positive square roots proves the claim.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":35,"uid":"ineq-ch05-ex2-q14","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":14,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $C_r=\\frac{n!}{r!(n-r)!}$, prove that $\\sqrt{C_1}+\\sqrt{C_2}+\\cdots+\\sqrt{C_n}\u003c\\sqrt{n(2^n-1)}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for $n>1$.","solution":"By Cauchy-Schwarz, $(\\sum_{r=1}^n\\sqrt{C_r})^2\\le n\\sum_{r=1}^n C_r=n(2^n-1)$ by the binomial theorem.\nFor $n>1$, $C_1=n$ and $C_n=1$ differ, so the inequality is strict. For $n=1$ both sides equal 1.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Assume integer $n>1$ for strict inequality.","solution_note":null},{"id":36,"uid":"ineq-ch05-ex2-q15","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":15,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c$ be positive real numbers such that $a+b+c=3$. Show that $a^bb^cc^a\\le1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Weighted AM-GM with weights $b,c,a$ gives $(a^bb^cc^a)^{\\frac{1}{a+b+c}}\\le\\frac{ab+bc+ca}{a+b+c}$.\nSince $a^2+b^2+c^2\\ge ab+bc+ca$, we have $(a+b+c)^2\\ge3(ab+bc+ca)$ and $ab+bc+ca\\le3$.\nThe weighted arithmetic mean is therefore at most 1. Cube to obtain the result.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":37,"uid":"ineq-ch05-ex2-q16","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":16,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are positive real numbers, prove that $\\frac{a}{b+c}+\\frac{b}{c+a}+\\frac{c}{a+b}\\ge\\frac{3}{2}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $s=a+b+c$. The sum equals $s(\\frac{1}{b+c}+\\frac{1}{c+a}+\\frac{1}{a+b})-3$.\nCauchy-Schwarz gives $\\frac{1}{b+c}+\\frac{1}{c+a}+\\frac{1}{a+b}\\ge\\frac{9}{2s}$.\nHence the sum is at least $\\frac{9}{2}-3=\\frac{3}{2}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":38,"uid":"ineq-ch05-ex2-q17","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":17,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Show that the sum of the $m$th powers of the first even numbers is greater than $n(n+1)^m$ if $m>1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for the first $n>1$ positive even integers.","solution":"The intended sum is $\\sum_{k=1}^n(2k)^m$. For $m>1$, $t^m$ is strictly convex, so Jensen gives $\\frac{1}{n}\\sum_{k=1}^n(2k)^m>\\left(\\frac{1}{n}\\sum_{k=1}^n 2k\\right)^m=(n+1)^m$ when $n>1$.\nMultiply by $n$. At $n=1$ equality holds.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The source omits $n$ after “first”; specify the first $n$ positive even integers with $n>1$.","solution_note":null},{"id":39,"uid":"ineq-ch05-ex2-q18","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":18,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $x,y$ are positive real numbers such that $x^2+y^2=8$, show that $x+y\\le4$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By Cauchy-Schwarz, $(x+y)^2\\le2(x^2+y^2)=16$. Thus $x+y\\le4$. Equality holds at $x=y=2$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":40,"uid":"ineq-ch05-ex2-q19","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":19,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c>0$ such that $a+b+c=1$. Prove that $a^ab^bc^c+a^bb^cc^a+a^cb^ac^b\\le1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Weighted AM-GM using weights that sum to 1 gives $a^ab^bc^c\\le a^2+b^2+c^2$, $a^bb^cc^a\\le ab+bc+ca$, and $a^cb^ac^b\\le ac+ab+bc$.\nAdding gives a bound of $(a+b+c)^2=1$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":41,"uid":"ineq-ch05-ex2-q20","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":20,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a_1,a_2,\\ldots,a_n$ are real numbers such that $a_1+a_2+\\cdots+a_n=1$, prove that $a_1^1+a_2^2+\\cdots+a_n^2\\ge\\frac{1}{n}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"False as printed; true with $a_1^2$.","solution":"As printed, take $n=5$, $a_1=-1$ and $a_2=a_3=a_4=a_5=\\frac{1}{2}$. The sum is $-1+4(\\frac{1}{4})=0\u003c\\frac{1}{5}$.\nCorrect the first exponent to 2. Then Cauchy-Schwarz gives $1=(\\sum_i a_i)^2\\le n\\sum_i a_i^2$, so $\\sum_i a_i^2\\ge\\frac{1}{n}$. Equality holds at $a_i=\\frac{1}{n}$ for all $i$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The first exponent is printed as 1; the hint uses 2. Correct to $a_1^2$.","solution_note":null},{"id":42,"uid":"ineq-ch05-ex2-q21","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":21,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Prove that two triangles with sides $a,b,c$ and $a_1,b_1,c_1$ are similar if and only if $\\sqrt{aa_1}+\\sqrt{bb_1}+\\sqrt{cc_1}=\\sqrt{(a+b+c)(a_1+b_1+c_1)}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Apply Cauchy-Schwarz to $(\\sqrt{a},\\sqrt{b},\\sqrt{c})$ and $(\\sqrt{a_1},\\sqrt{b_1},\\sqrt{c_1})$. Equality holds exactly when the two vectors are proportional, that is, $\\frac{a}{a_1}=\\frac{b}{b_1}=\\frac{c}{c_1}$.\nThis is exactly the SSS similarity condition for the indicated corresponding sides.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":43,"uid":"ineq-ch05-ex2-q22","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":22,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $x^2+y^2+z^2=1$, what is the maximum value of $x+2y+3z$?","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"$\\sqrt{14}$","solution":"Cauchy-Schwarz gives $(x+2y+3z)^2\\le(1^2+2^2+3^2)(x^2+y^2+z^2)=14$.\nThe upper bound $\\sqrt{14}$ is attained for $(x,y,z)=\\frac{1}{\\sqrt{14}}(1,2,3)$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":44,"uid":"ineq-ch05-ex2-q23","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":23,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For $x,y,z\\in\\mathbb R^+$, prove that $\\sqrt{x(3x+y)}+\\sqrt{y(3y+z)}+\\sqrt{z(3z+x)}\\le2(x+y+z)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By Cauchy-Schwarz, the square of the left side is bounded by $(x+y+z)((3x+y)+(3y+z)+(3z+x))=4(x+y+z)^2$. Taking square roots proves the result.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":45,"uid":"ineq-ch05-ex2-q24","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":24,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For positive reals $a,b,c>0$, show that $abc(a+b+c)\\le a^3b+b^3c+c^3a$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Divide by $abc$. We need $a+b+c\\le\\frac{a^2}{c}+\\frac{b^2}{a}+\\frac{c^2}{b}$.\nBy Cauchy-Schwarz, the right side is at least $\\frac{(a+b+c)^2}{c+a+b}=a+b+c$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":46,"uid":"ineq-ch05-ex2-q25","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":25,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are positive real numbers, prove that $\\frac{ab}{a+b}+\\frac{bc}{b+c}+\\frac{ca}{c+a}\\le\\frac{3(ab+bc+ca)}{2(a+b+c)}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Assume $a\\ge b\\ge c$. Then $a+b\\ge a+c\\ge b+c$. Also $\\frac{ab}{a+b}\\ge\\frac{ac}{a+c}\\ge\\frac{bc}{b+c}$, since the harmonic mean is increasing in each variable.\nChebyshev for similarly ordered sequences gives $3(ab+ac+bc)\\ge[(a+b)+(a+c)+(b+c)](\\frac{ab}{a+b}+\\frac{ac}{a+c}+\\frac{bc}{b+c})$.\nDivide by $2(a+b+c)$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":47,"uid":"ineq-ch05-ex2-q26","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":26,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For $a,b,c>0$, prove the following inequalities.","parts":["i $\\frac{a^2+b^2}{a+b}\\ge\\frac{a+b}{2}$.","ii $\\frac{a^3+b^3+c^3}{a^2+b^2+c^2}\\ge\\frac{a+b+c}{3}$.","iii $\\sqrt{\\frac{ab+bc+ca}{3}}\\ge\\sqrt[3]{abc}$."],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"(i) $(a-b)^2\\ge0$ implies $2(a^2+b^2)\\ge(a+b)^2$. Divide by $2(a+b)$.\n(ii) Chebyshev applied to the similarly ordered lists $a,b,c$ and $a^2,b^2,c^2$ gives $3(a^3+b^3+c^3)\\ge(a+b+c)(a^2+b^2+c^2)$. Divide by $3(a^2+b^2+c^2)$.\n(iii) By AM-GM, $\\frac{ab+bc+ca}{3}\\ge\\sqrt[3]{a^2b^2c^2}$. Take square roots.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":48,"uid":"ineq-ch05-ex2-q27","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":27,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Prove that the sum of distances of the orthocentre from the sides of an acute triangle is less than or equal to $3r$, where $r$ is the inradius.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $H$ be the orthocentre and $d_a,d_b,d_c$ its perpendicular distances to sides $BC,CA,AB$. See Solution Diagram 1.\nSince $H$ is interior, $ad_a+bd_b+cd_c=2\\Delta=(a+b+c)r$.\nWith circumradius $R$, the altitude from $A$ is $2R\\sin B\\sin C$ and $AH=2R\\cos A$. Thus $d_a=2R(\\sin B\\sin C-\\cos A)=2R\\cos B\\cos C$, using $A=\\pi-B-C$. Analogously $d_b=2R\\cos C\\cos A$ and $d_c=2R\\cos A\\cos B$.\nIf $a\\ge b\\ge c$, then $A\\ge B\\ge C$ and $\\cos A\\le\\cos B\\le\\cos C$, so $d_a\\ge d_b\\ge d_c$. Chebyshev gives $2\\Delta\\ge\\frac{(a+b+c)(d_a+d_b+d_c)}{3}$. Divide by $a+b+c$ to obtain $d_a+d_b+d_c\\le3r$.","solution_images":["images/ineq-ch05-ex2-q27-solution-diagram-01.png"],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":"Expanded the ordering argument in the source using the circumradius formula."},{"id":49,"uid":"ineq-ch05-ex2-q28","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":28,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a\\ge b\\ge c\\ge0$ and $0\\le x\\le y\\le z$. Prove that $\\frac{a}{x}+\\frac{b}{y}+\\frac{c}{z}\\ge\\frac{a+b+c}{\\sqrt[3]{xyz}}\\ge3\\left(\\frac{a+b+c}{x+y+z}\\right)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Assume $x>0$ so every denominator is defined. The sequences $a,b,c$ and $\\frac{1}{x},\\frac{1}{y},\\frac{1}{z}$ are similarly ordered. Chebyshev gives the left side at least $\\frac{a+b+c}{3}(\\frac{1}{x}+\\frac{1}{y}+\\frac{1}{z})$.\nAM-GM gives $\\frac{1}{3}(\\frac{1}{x}+\\frac{1}{y}+\\frac{1}{z})\\ge\\frac{1}{\\sqrt[3]{xyz}}$. Also $\\sqrt[3]{xyz}\\le\\frac{x+y+z}{3}$. Multiply by the nonnegative sum $a+b+c$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Source permits $x=0$, making fractions undefined. Correct to $0\u003cx\\le y\\le z$.","solution_note":null},{"id":50,"uid":"ineq-ch05-ex2-q29","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":29,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are lengths of the sides of a triangle, $s$ its semi-perimeter and $n\\ge1$ an integer, prove that $\\frac{a^n}{b+c}+\\frac{b^n}{c+a}+\\frac{c^n}{a+b}\\ge\\left(\\frac{2}{3}\\right)^{n-2}s^{n-1}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Since $b+c=2s-a$, the lists $a^n,b^n,c^n$ and $\\frac{1}{b+c},\\frac{1}{c+a},\\frac{1}{a+b}$ are similarly ordered. By Chebyshev their sum of products is at least $\\frac{1}{3}(a^n+b^n+c^n)(\\frac{1}{b+c}+\\frac{1}{c+a}+\\frac{1}{a+b})$.\nBy Jensen, $a^n+b^n+c^n\\ge3(\\frac{2s}{3})^n$. Cauchy-Schwarz gives $\\frac{1}{b+c}+\\frac{1}{c+a}+\\frac{1}{a+b}\\ge\\frac{9}{4s}$.\nMultiply the two bounds and divide by 3: the result is $\\frac{9}{4s}(\\frac{2s}{3})^n=(\\frac{2}{3})^{n-2}s^{n-1}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":51,"uid":"ineq-ch05-ex2-q30","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 2 - RMO","question_no":30,"part_no":null,"page":22,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $x,y,z$ are positive real numbers and $x+y+z=\\frac{1}{2}$, prove the following inequalities.","parts":["i $\\frac{1}{2}\u003c(1-x)(1-y)(1-z)\u003c\\frac{2}{3}$.","ii $\\frac{3}{2}\u003c(1+x)(1+y)(1+z)\u003c2$."],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"(i) Expansion gives $(1-x)(1-y)(1-z)=1-(x+y+z)+xy+z(x+y-xy)>\\frac{1}{2}$ (here $0\u003cx,y\u003c\\frac{1}{2}$). Also $1-t\u003c\\frac{1}{1+t}$ for $t>0$, while $(1+x)(1+y)(1+z)>1+x+y+z=\\frac{3}{2}$. Thus the product is less than $\\frac{2}{3}$.\n(ii) Direct expansion gives the lower bound $\\frac{3}{2}$. Since $1+t\u003c\\frac{1}{1-t}$ for $0\u003ct\u003c1$, the product is less than $\\frac{1}{(1-x)(1-y)(1-z)}\u003c2$ by part (i).","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":52,"uid":"ineq-ch05-ex3-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":1,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c$ be positive real numbers such that $a+b+c=1$. Prove that $\\frac{a}{a^2+b^3+c^3}+\\frac{b}{b^2+c^3+a^3}+\\frac{c}{c^2+a^3+b^3}\\le\\frac{1}{5abc}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Observe that $a^2+b^3+c^3=a^2(a+b+c)+b^3+c^3=(a^3+b^3+c^3)+a^2(b+c)\\ge3abc+a^2b+a^2c$.\nHence $\\frac{a}{a^2+b^3+c^3}\\le\\frac{1}{3bc+ab+ac}$.\nBy Cauchy-Schwarz, $(3bc+ab+ac)(\\frac{3}{bc}+\\frac{1}{ab}+\\frac{1}{ac})\\ge(3+1+1)^2=25$. Thus the first term is at most $\\frac{1}{25}(\\frac{3}{bc}+\\frac{1}{ab}+\\frac{1}{ac})$.\nAdd the cyclic analogues to obtain $\\frac{5}{25}(\\frac{1}{ab}+\\frac{1}{bc}+\\frac{1}{ca})=\\frac{a+b+c}{5abc}=\\frac{1}{5abc}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2020.","solution_note":null},{"id":53,"uid":"ineq-ch05-ex3-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":2,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $x,y,z$ be real numbers, each greater than 1. Prove that $\\frac{x+1}{y+1}+\\frac{y+1}{z+1}+\\frac{z+1}{x+1}\\le\\frac{x-1}{y-1}+\\frac{y-1}{z-1}+\\frac{z-1}{x-1}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Put $A=x-1,B=y-1,C=z-1$, all positive. The difference of the right and left sides equals $2(\\frac{A-B}{B(B+2)}+\\frac{B-C}{C(C+2)}+\\frac{C-A}{A(A+2)})$.\nLet $f(t)=\\frac{1}{t(t+2)}$, which decreases on positive reals. The expression inside parentheses is $Af(B)+Bf(C)+Cf(A)-[Af(A)+Bf(B)+Cf(C)]$.\nBy the rearrangement inequality, the pairing of each variable with its own decreasing transform minimizes the sum of products. Hence the difference is nonnegative for every ordering.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2018.","solution_note":"The printed proof chooses a particular ordering without justifying it for a cyclic expression. Rearrangement proves every ordering; the factor 2 in the difference is retained."},{"id":54,"uid":"ineq-ch05-ex3-q03","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":3,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c$ be three distinct positive real numbers such that $abc=1$. Prove that $\\frac{a^3}{(a-b)(a-c)}+\\frac{b^3}{(b-c)(b-a)}+\\frac{c^3}{(c-a)(c-b)}\\ge3$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Bring the three fractions to the common denominator $(a-b)(b-c)(c-a)$. The sum is $-\\frac{a^3(b-c)+b^3(c-a)+c^3(a-b)}{(a-b)(b-c)(c-a)}$.\nFactoring the numerator gives $a^3(b-c)+b^3(c-a)+c^3(a-b)=-(a-b)(b-c)(c-a)(a+b+c)$.\nThus the left side equals $a+b+c\\ge3\\sqrt[3]{abc}=3$ by AM-GM. Distinctness guarantees that the denominators are nonzero.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2016.","solution_note":null},{"id":55,"uid":"ineq-ch05-ex3-q04","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":4,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $x,y,z$ be real numbers such that $x^2+y^2+z^2-2xyz=1$. Prove that $(1+x)(1+y)(1+z)\\le4+4xyz$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"From the premise, $3+3xyz=\\frac{3}{2}(x^2+y^2+z^2)+\\frac{3}{2}$.\nSince $x^2+y^2+z^2\\ge xy+yz+zx$ and $\\frac{1}{2}(t^2+1)\\ge t$ for each real $t$, it follows that $3+3xyz\\ge xy+yz+zx+x+y+z$.\nAdd $1+xyz$ to both sides to obtain $4+4xyz\\ge1+x+y+z+xy+yz+zx+xyz=(1+x)(1+y)(1+z)$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2015.","solution_note":null},{"id":56,"uid":"ineq-ch05-ex3-q05","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":5,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $x$ and $y$ be positive real numbers. Prove that $4x^4+4y^3+5x^2+y+1\\ge12xy$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By AM-GM, $4x^4+1\\ge4x^2$ and $4y^3+y=y(4y^2+1)\\ge4y^2$.\nTherefore the left side is at least $9x^2+4y^2\\ge2\\sqrt{9x^2\\cdot4y^2}=12xy$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2014.","solution_note":null},{"id":57,"uid":"ineq-ch05-ex3-q06","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":6,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Given real numbers $a,b,c,d,e>1$, prove that $\\frac{a^2}{c-1}+\\frac{b^2}{d-1}+\\frac{c^2}{e-1}+\\frac{d^2}{a-1}+\\frac{e^2}{b-1}\\ge20$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"For $t>1$, $(t-2)^2\\ge0$ implies $\\frac{t^2}{t-1}\\ge4$.\nBy AM-GM, the sum of the five positive fractions is at least $5\\sqrt[5]{\\frac{a^2b^2c^2d^2e^2}{(a-1)(b-1)(c-1)(d-1)(e-1)}}\\ge5\\sqrt[5]{4^5}=20$. Equality occurs when all five variables equal 2.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2013.","solution_note":null},{"id":58,"uid":"ineq-ch05-ex3-q07","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 3 - RMO Previous Year Questions","question_no":7,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a$ and $b$ be positive real numbers such that $a+b=1$. Prove that $a^ab^b+a^bb^a\\le1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Since $a+b=1$, we have $1=a+b=a^{a+b}+b^{a+b}=a^aa^b+b^ab^b$.\nSubtract the left side: $1-a^ab^b-a^bb^a=(a^a-b^a)(a^b-b^b)\\ge0$.\nBoth factors have the same sign because the positive power functions are increasing.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label RMO-2012.","solution_note":null},{"id":59,"uid":"ineq-ch05-ex4-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":1,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c,d>0$. Find all possible values of the sum $S=\\frac{a}{a+b+d}+\\frac{b}{a+b+c}+\\frac{c}{b+c+d}+\\frac{d}{a+c+d}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"$(1,2)$","solution":"Each denominator is smaller than $T=a+b+c+d$, so $S>\\frac{a+b+c+d}{T}=1$.\nOn the other hand, the first two fractions sum to less than $\\frac{a}{a+b}+\\frac{b}{a+b}=1$; the last two sum to less than $\\frac{c}{c+d}+\\frac{d}{c+d}=1$. Thus $S\u003c2$.\nFor $a=b=1,c=d=t>0$, $S=\\frac{2}{2+t}+\\frac{2t}{1+2t}\\to1$ as $t\\to0^+$. For $a=c=1,b=d=t$, $S=\\frac{2}{1+2t}+\\frac{2t}{2+t}\\to2$ as $t\\to0^+$.\nThe positive domain is connected and $S$ is continuous, so every intermediate value in $(1,2)$ occurs.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":60,"uid":"ineq-ch05-ex4-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":2,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For $a,b,c,d>0$, prove that $\\sqrt{\\frac{a^2+b^2+c^2+d^2}{4}}\\ge\\sqrt[3]{\\frac{abc+abd+acd+bcd}{4}}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $u=\\frac{a+b}{2}$ and $v=\\frac{c+d}{2}$. By AM-GM, $ab\\le u^2$ and $cd\\le v^2$.\nThus $\\frac{abc+abd+acd+bcd}{4}=\\frac{1}{2}(abv+cdu)\\le\\frac{1}{2}(u^2v+v^2u)=uv\\frac{u+v}{2}\\le(\\frac{u+v}{2})^3$.\nTaking cube roots gives an upper bound of $\\frac{a+b+c+d}{4}$, which is at most the quadratic mean by Cauchy-Schwarz.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":61,"uid":"ineq-ch05-ex4-q03","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":3,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c>0$. Show that $\\frac{a+b+c}{abc}\\le\\frac{1}{a^2}+\\frac{1}{b^2}+\\frac{1}{c^2}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"The left side equals $\\frac{1}{ab}+\\frac{1}{bc}+\\frac{1}{ca}$. Set $x=\\frac{1}{a},y=\\frac{1}{b},z=\\frac{1}{c}$.\nThe difference of the two sides is $x^2+y^2+z^2-xy-yz-zx=\\frac{1}{2}[(x-y)^2+(y-z)^2+(z-x)^2]\\ge0$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":62,"uid":"ineq-ch05-ex4-q04","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":4,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Prove the triangle inequality $\\sqrt{a_1^2+\\cdots+a_n^2}+\\sqrt{b_1^2+\\cdots+b_n^2}\\ge\\sqrt{(a_1+b_1)^2+\\cdots+(a_n+b_n)^2}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $A=\\sum_i a_i^2$ and $B=\\sum_i b_i^2$. Squaring the nonnegative sides reduces the inequality to $\\sqrt{AB}\\ge\\sum_i a_ib_i$.\nBy Cauchy-Schwarz, $|\\sum_i a_ib_i|\\le\\sqrt{AB}$. This implies the required bound, including when the scalar product is negative.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Assume all $a_i,b_i$ are real, as required by the squared norm.","solution_note":null},{"id":63,"uid":"ineq-ch05-ex4-q05","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":5,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"The Fibonacci sequence is defined by $a_1=a_2=1$, $a_{n+2}=a_n+a_{n+1}$. Prove that $\\frac{1}{2}+\\frac{1}{2^2}+\\frac{2}{2^3}+\\frac{3}{2^4}+\\frac{5}{2^5}+\\cdots+\\frac{a_n}{2^n}\u003c2$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $S_n=\\sum_{i=1}^n\\frac{a_i}{2^i}$. For $n\\ge2$, apply the recurrence to terms from $i=3$ onward:\n$S_n=\\frac{3}{4}+\\frac{1}{4}\\sum_{i=1}^{n-2}\\frac{a_i}{2^i}+\\frac{1}{2}\\sum_{i=2}^{n-1}\\frac{a_i}{2^i}$\n$=\\frac{3}{4}+\\frac{1}{4}(S_n-\\frac{a_{n-1}}{2^{n-1}}-\\frac{a_n}{2^n})+\\frac{1}{2}(S_n-\\frac{1}{2}-\\frac{a_n}{2^n})$.\nRearrange: $S_n=2-\\frac{a_{n+1}}{2^{n-1}}-\\frac{a_n}{2^n}\u003c2$. (Equivalently $2-\\frac{2a_{n-1}+3a_n}{2^n}$.) For $n=1$, $S_1=\\frac{1}{2}\u003c2$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":64,"uid":"ineq-ch05-ex4-q06","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":6,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $0\u003cp\\le a,b,c,d,e\\le q$. Show that $(a+b+c+d+e)(\\frac{1}{a}+\\frac{1}{b}+\\frac{1}{c}+\\frac{1}{d}+\\frac{1}{e})\\le25+6(\\sqrt{\\frac{p}{q}}-\\sqrt{\\frac{q}{p}})^2$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Fix four variables. As a function of the remaining variable $t$, the product has the form $1+UV+Vt+\\frac{U}{t}$, where $U$ is the sum and $V$ the reciprocal sum of the other four. Its second derivative is $\\frac{2U}{t^3}>0$. Hence its maximum on $[p,q]$ occurs at an endpoint.\nRepeat for each variable. A maximizing vertex has $k$ variables equal to $p$ and $5-k$ equal to $q$.\nThe product then equals $(kp+(5-k)q)(\\frac{k}{p}+\\frac{5-k}{q})=25+k(5-k)(\\sqrt{\\frac{p}{q}}-\\sqrt{\\frac{q}{p}})^2$.\nFor integer $0\\le k\\le5$, $k(5-k)\\le6$, achieved at $k=2,3$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":65,"uid":"ineq-ch05-ex4-q07","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":7,"part_no":null,"page":23,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"A point is chosen on each side of a unit square. The four points are vertices of a quadrilateral with sides $a,b,c,d$. Show that $2\\le a^2+b^2+c^2+d^2\\le4$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"See Solution Diagram 1. Let $A,B,C,D$ be the points in order on the bottom, right, top and left sides. Let their respective chosen distances from the indicated adjacent corners be $x,y,z,u\\in[0,1]$.\nBy Pythagoras, $a^2+b^2+c^2+d^2=x^2+(1-x)^2+y^2+(1-y)^2+z^2+(1-z)^2+u^2+(1-u)^2$.\nFor $0\\le t\\le1$, $t^2+(1-t)^2=2(t-\\frac{1}{2})^2+\\frac{1}{2}\\in[\\frac{1}{2},1]$. Sum the four bounds.","solution_images":["images/ineq-ch05-ex4-q07-solution-diagram-01.png"],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The source says the four points “are sides”; corrected to vertices.","solution_note":null},{"id":66,"uid":"ineq-ch05-ex4-q08","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":8,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $ab$ and $a+b$ have the same sign, prove that $(a+b)(a^4+b^4)\\ge(a^2+b^2)(a^3+b^3)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Expand and subtract the right side from the left: $ab^4+ba^4-a^2b^3-b^2a^3=ab(a^3+b^3-ab^2-a^2b)$.\nThe last expression factors as $ab(a+b)(a-b)^2\\ge0$ because $ab$ and $a+b$ have the same sign.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":"The source divides through by factors of unspecified sign; the direct factorization avoids any reversal error."},{"id":67,"uid":"ineq-ch05-ex4-q09","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":9,"part_no":null,"page":24,"source":null,"type":"numerical","passage_id":null,"passage":null,"question":"The diagonals of a convex quadrilateral intersect in $O$. What is the smallest area this quadrilateral can have, if the triangles $AOB$ and $COD$ have areas 4 and 9, respectively?","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":25,"solution":"Let $[BCO]=x$ and $[DAO]=y$, where brackets denote area. See Solution Diagram 1.\nTriangles $BCO,AOB$ share an altitude to $AC$, as do $COD,DAO$. Thus $\\frac{x}{4}=\\frac{9}{y}=\\frac{OC}{OA}$, so $xy=36$.\nThe total area is $4+9+x+y=13+x+\\frac{36}{x}\\ge13+12=25$, by AM-GM.\nIt occurs for $x=y=6$. For example choose perpendicular diagonals with $OA=OB=\\sqrt{8}$ and $OC=OD=\\sqrt{18}$; the four triangle areas are 4,6,9,6.","solution_images":["images/ineq-ch05-ex4-q09-solution-diagram-01.png"],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":68,"uid":"ineq-ch05-ex4-q10","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":10,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $n$ be a positive integer. Compute the minimum value of the sum $x_1+\\frac{x_2^2}{2}+\\frac{x_3^3}{3}+\\cdots+\\frac{x_n^n}{n}$ where $x_1,x_2,\\ldots,x_n$ are positive reals such that $\\frac{1}{x_1}+\\frac{1}{x_2}+\\cdots+\\frac{1}{x_n}=n$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"$\\sum_{k=1}^n\\frac{1}{k}$","solution":"By GM-HM, $(\\prod_{k=1}^n x_k)^{\\frac{1}{n}}\\ge\\frac{n}{\\sum_k\\frac{1}{x_k}}=1$. Hence $\\prod_k x_k\\ge1$.\nLet $H_n=\\sum_{k=1}^n\\frac{1}{k}$. Weighted AM-GM on the numbers $x_k^k$ with weights $\\frac{1}{k}$ gives $\\frac{\\sum_k\\frac{x_k^k}{k}}{H_n}\\ge\\left(\\prod_k(x_k^k)^{\\frac{1}{k}}\\right)^{\\frac{1}{H_n}}=(\\prod_k x_k)^{\\frac{1}{H_n}}\\ge1$.\nThe sum is therefore at least $H_n$, attained when all $x_k=1$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":"The printed key lists $(1,2)$ for Q10, but the printed solution and verified equality case give the harmonic sum. The key appears to have switched Q10 and Q15.","question_note":null,"solution_note":null},{"id":69,"uid":"ineq-ch05-ex4-q11","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":11,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"For any triangle with sides $a,b,c$, prove that $a^2b(a-b)+b^2c(b-c)+c^2a(c-a)\\ge0$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Set $a=y+z,b=z+x,c=x+y$, with $x=s-a,y=s-b,z=s-c>0$. See Solution Diagram 1. These are tangent lengths from the vertices to the incircle.\nExpanding the difference gives $2(x^3z+y^3x+z^3y-xyz(x+y+z))$.\nDivide by $2xyz$ to reduce the claim to $\\frac{x^2}{y}+\\frac{y^2}{z}+\\frac{z^2}{x}\\ge x+y+z$. This follows directly from Cauchy-Schwarz.","solution_images":["images/ineq-ch05-ex4-q11-solution-diagram-01.png"],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":70,"uid":"ineq-ch05-ex4-q12","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":12,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are all positive, show that $(1-\\frac{b}{a})(1-\\frac{c}{a})+(1-\\frac{a}{b})(1-\\frac{c}{b})+(1-\\frac{a}{c})(1-\\frac{b}{c})\\ge0$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Rewrite the expression as $\\sum_{\\mathrm{cyc}}\\frac{(a-b)(a-c)}{a^2}$. Put $a=\\frac{1}{\\alpha},b=\\frac{1}{\\beta},c=\\frac{1}{\\gamma}$. Multiplying by the positive $\\alpha\\beta\\gamma$ yields $\\sum_{\\mathrm{cyc}}\\alpha(\\beta-\\alpha)(\\gamma-\\alpha)$.\nBy symmetry assume $\\alpha\\ge\\beta\\ge\\gamma$. The sum is $(\\alpha-\\beta)^2(\\alpha+\\beta-\\gamma)+\\gamma(\\gamma-\\alpha)(\\gamma-\\beta)\\ge0$. Divide back.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":71,"uid":"ineq-ch05-ex4-q13","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":13,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Prove that $\\frac{1}{2\\sqrt{n+1}}\u003c\\frac{1}{2}\\cdot\\frac{3}{4}\\cdot\\frac{5}{6}\\cdots\\frac{2n-1}{2n}\u003c\\frac{1}{\\sqrt{2n+1}}$, where $n\\in\\mathbb N$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $S_n=\\prod_{k=1}^n\\frac{2k-1}{2k}$. Comparing each factor to $\\frac{2k}{2k+1}$ gives $S_n\u003c\\prod_{k=1}^n\\frac{2k}{2k+1}=\\frac{1}{(2n+1)S_n}$. Thus $S_n\u003c\\frac{1}{\\sqrt{2n+1}}$.\nNext $(2n+1)S_n=\\prod_{k=1}^n\\frac{2k+1}{2k}>\\prod_{k=1}^n\\frac{2k+2}{2k+1}=\\frac{n+1}{(2n+1)S_n}$.\nSo $S_n>\\frac{\\sqrt{n+1}}{2n+1}>\\frac{1}{2\\sqrt{n+1}}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Here $\\mathbb N$ denotes positive integers; $n=0$ would make the strict upper bound false.","solution_note":null},{"id":72,"uid":"ineq-ch05-ex4-q14","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":14,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c$ be positive real numbers. Prove that $ab(a+b)+bc(b+c)+ca(c+a)\\ge\\sum_{\\mathrm{cyc}}ab\\sqrt{\\frac{a}{b}(b+c)(c+a)}$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $L=ab(a+b)+bc(b+c)+ca(c+a)$. We have $L=\\sum_{\\mathrm{cyc}}a^2(b+c)$ and $ab^2+bc^2+ca^2\\ge3abc$ by AM-GM.\nTherefore $2L\\ge \\sum_{\\mathrm{cyc}}a^2(b+c)+\\sum_{\\mathrm{cyc}}ab(a+c)$, since the difference is $ab^2+bc^2+ca^2-3abc$.\nGroup each pair and apply AM-GM: $a^2(b+c)+ab(a+c)\\ge2\\sqrt{a^3b(b+c)(a+c)}=2ab\\sqrt{\\frac{a}{b}(b+c)(c+a)}$.\nSum cyclically and divide by 2.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":73,"uid":"ineq-ch05-ex4-q15","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":15,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Find all values assumed by $\\frac{x}{x+y}+\\frac{y}{y+z}+\\frac{z}{z+x}$, if $x,y,z>0$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"$(1,2)$","solution":"Let the sum be $f(x,y,z)$. Because each denominator is smaller than $x+y+z$, $f(x,y,z)>1$.\nAlso $f(x,y,z)=3-f(y,x,z)$, so $f(x,y,z)\u003c2$.\nWith $(x,y,z)=(1,t,t^2)$, $f=\\frac{2}{1+t}+\\frac{t^2}{1+t^2}$. This tends to 1 as $t\\to\\infty$ and 2 as $t\\to0^+$. By continuity it attains every value strictly between 1 and 2.","solution_images":[],"status":"has answer","check_note":null,"answer_note":"The printed key lists the harmonic sum (the answer to Q10) for Q15. The verified range and printed hint are $(1,2)$.","question_note":null,"solution_note":null},{"id":74,"uid":"ineq-ch05-ex4-q16","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":16,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c,d$ are positive real numbers such that $c^2+d^2=(a^2+b^2)^3$, prove that $\\frac{a^3}{c}+\\frac{b^3}{d}\\ge1$, with equality iff $ad=bc$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By Cauchy-Schwarz, $(a^2+b^2)^2=(\\sqrt{\\frac{a^3}{c}}\\sqrt{ac}+\\sqrt{\\frac{b^3}{d}}\\sqrt{bd})^2\\le(\\frac{a^3}{c}+\\frac{b^3}{d})(ac+bd)$.\nA second application gives $ac+bd\\le\\sqrt{(a^2+b^2)(c^2+d^2)}=(a^2+b^2)^2$.\nCombine and divide by $(a^2+b^2)^2$. Both Cauchy-Schwarz equalities are equivalent to $ad=bc$ for positive variables.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":null},{"id":75,"uid":"ineq-ch05-ex4-q17","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":17,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $P$ be a point inside a triangle $ABC$. Let $r_1,r_2,r_3$ denote the distances from $P$ to the sides $BC,CA,AB$ respectively. If $R$ is the circumradius of $\\triangle ABC$, show that $\\sqrt{r_1}+\\sqrt{r_2}+\\sqrt{r_3}\u003c\\frac{1}{\\sqrt{2R}}(a^2+b^2+c^2)^{\\frac{1}{2}}$ where $BC=a,CA=b,AB=c$. Also show that equality holds iff $ABC$ is equilateral and $P$ is its incentre.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Use $\\le$; equality precisely in the stated case.","solution":"See Solution Diagram 1. By Cauchy-Schwarz, $\\sqrt{r_1}+\\sqrt{r_2}+\\sqrt{r_3}\\le\\sqrt{(ar_1+br_2+cr_3)(\\frac{1}{a}+\\frac{1}{b}+\\frac{1}{c})}$.\nArea decomposition gives $ar_1+br_2+cr_3=2[ABC]=\\frac{abc}{2R}$. Hence the bound is $\\sqrt{\\frac{ab+bc+ca}{2R}}\\le\\sqrt{\\frac{a^2+b^2+c^2}{2R}}$.\nEquality in the first inequality requires $a^2r_1=b^2r_2=c^2r_3$. The second requires $a=b=c$. Together these imply $r_1=r_2=r_3$, i.e. $P$ is the incentre of the equilateral triangle. Conversely that configuration gives equality.","solution_images":["images/ineq-ch05-ex4-q17-solution-diagram-01.png"],"status":"has answer","check_note":null,"answer_note":null,"question_note":"The printed symbol is $\u003c$ yet the stem explicitly requests an equality case. Replace it with $\\le$.","solution_note":null},{"id":76,"uid":"ineq-ch05-ex4-q18","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":18,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $x_1,x_2,\\ldots,x_{2009}$ be positive real numbers such that $x_i^2\\ge x_1^2+\\frac{x_2^2}{2^3}+\\frac{x_3^2}{3^3}+\\cdots+\\frac{x_{i-1}^2}{(i-1)^3}$, $2\\le i\\le2009$. Prove that $\\sum_{i=2}^{2009}\\frac{x_i}{x_1+x_2+\\cdots+x_{i-1}}>1.999$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"By Cauchy-Schwarz, $x_i^2\\sum_{k=1}^{i-1}k^3\\ge(\\sum_{k=1}^{i-1}\\frac{x_k^2}{k^3})(\\sum_{k=1}^{i-1}k^3)\\ge(\\sum_{k=1}^{i-1}x_k)^2$.\nSince $\\sum_{k=1}^{i-1}k^3=(\\frac{i(i-1)}{2})^2$, take square roots and rearrange to get $\\frac{x_i}{x_1+\\cdots+x_{i-1}}\\ge\\frac{2}{i(i-1)}$.\nSumming and telescoping gives a lower bound $2\\sum_{i=2}^{2009}(\\frac{1}{i-1}-\\frac{1}{i})=2(1-\\frac{1}{2009})=\\frac{4016}{2009}>\\frac{1999}{1000}=1.999$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":"The printed hint rounds the exact lower bound to 1.999; the exact fraction establishes the strict comparison."},{"id":77,"uid":"ineq-ch05-ex4-q19","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":19,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $0\u003cx_1\\le x_2\\le\\cdots\\le x_n$ ($n\\ge2$) and $\\frac{1}{1+x_1}+\\frac{1}{1+x_2}+\\cdots+\\frac{1}{1+x_n}=1$. Prove that $\\sqrt{x_1}+\\sqrt{x_2}+\\cdots+\\sqrt{x_n}\\ge(n-1)(\\frac{1}{\\sqrt{x_1}}+\\frac{1}{\\sqrt{x_2}}+\\cdots+\\frac{1}{\\sqrt{x_n}})$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $f(t)=\\sqrt{t}+\\frac{1}{\\sqrt{t}}=\\frac{1+t}{\\sqrt{t}}$. The desired inequality is equivalent to $\\sum_i f(x_i)\\ge n\\sum_i\\frac{1}{\\sqrt{x_i}}$.\nThe function $f$ is nondecreasing for $t\\ge1$ and $f(t)=f(\\frac{1}{t})$. At most one $x_i$ can be below 1, since two such terms would contribute more than 1 to the given sum. If $x_1\u003c1$, then $\\frac{1}{1+x_2}\\le1-\\frac{1}{1+x_1}=\\frac{x_1}{1+x_1}$ implies $x_2\\ge\\frac{1}{x_1}$.\nThus $f(x_1)\\le f(x_2)\\le\\cdots\\le f(x_n)$, whereas $\\frac{1}{1+x_i}$ is nonincreasing. Chebyshev for oppositely ordered sequences gives $\\left(\\sum_i f(x_i)\\right)\\left(\\sum_i\\frac{1}{1+x_i}\\right)\\ge n\\sum_i\\frac{f(x_i)}{1+x_i}=n\\sum_i\\frac{1}{\\sqrt{x_i}}$. Use the given sum 1.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":null,"solution_note":"The source’s extra equality statement omits the case $n=2$: then $x_1x_2=1$ and equality always holds. For $n>2$, equality requires all $x_i=n-1$."},{"id":78,"uid":"ineq-ch05-ex4-q20","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 4 - INMO","question_no":20,"part_no":null,"page":24,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Prove that $\\frac{1\\cdot3\\cdot5\\cdots(2n-1)}{2\\cdot4\\cdot6\\cdots2n}>\\frac{1}{n+1}$, where $n$ is a positive integer.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved for $n>1$; equality for $n=1$.","solution":"For $n>1$, direct expansion gives $\\prod_{k=1}^n(1+\\frac{1}{2k})>1+\\sum_{k=1}^n\\frac{1}{2k}$.\nAM-HM gives $\\sum_{k=1}^n\\frac{1}{2k}\\ge\\frac{n^2}{2+4+\\cdots+2n}=\\frac{n}{n+1}$.\nConsequently $\\frac{3\\cdot5\\cdots(2n+1)}{2\\cdot4\\cdots2n}>\\frac{2n+1}{n+1}$. Divide by $2n+1$. For $n=1$ both sides equal $\\frac{1}{2}$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Assume $n>1$ for strict inequality.","solution_note":"The source unnecessarily assumes $\\sum_k\\frac{1}{2k}\u003c1$. Expansion yields the required lower bound without that assumption."},{"id":79,"uid":"ineq-ch05-ex5-q01","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 5 - INMO Previous Year Questions","question_no":1,"part_no":null,"page":25,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $n\\ge3$ be an integer and let $1\u003ca_1\\le a_2\\le a_3\\le\\cdots\\le a_n$ be $n$ real numbers such that $a_1+a_2+\\cdots+a_n=2n$. Prove that $a_1a_2\\cdots a_{n-1}+a_1a_2\\cdots a_{n-2}+\\cdots+a_1a_2+a_1+2\\le a_1a_2\\cdots a_n$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Let $P_0=1$ and $P_k=a_1a_2\\cdots a_k$ for $1\\le k\\le n$. Since every $a_i>1$, the sequence $P_0,P_1,\\ldots,P_{n-1}$ increases. The sequence $a_1-1,\\ldots,a_n-1$ is nondecreasing as well.\nBy Chebyshev, $\\frac{1}{n}(\\sum_{k=0}^{n-1}P_k)(\\sum_{i=1}^n(a_i-1))\\le\\sum_{k=0}^{n-1}P_k(a_{k+1}-1)$.\nThe sum of $a_i-1$ is $n$ and the right side telescopes as $\\sum_{k=0}^{n-1}(P_{k+1}-P_k)=P_n-1$. Thus $\\sum_{k=0}^{n-1}P_k\\le P_n-1$, which is precisely the required inequality after adding 1.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label INMO-2020.","solution_note":"Generalized the source illustration for four variables to arbitrary n."},{"id":80,"uid":"ineq-ch05-ex5-q02","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 5 - INMO Previous Year Questions","question_no":2,"part_no":null,"page":25,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $a,b,c$ be positive real numbers such that $a^3+b^3=c^3$. Prove that $a^2+b^2-c^2>6(c-a)(c-b)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"The inequality is equivalent to $7c^2-6(a+b)c-(a^2+b^2-6ab)\u003c0$. Put $X=7c^2,Y=-6(a+b)c,Z=-(a^2+b^2-6ab)$. We must prove $X+Y+Z\u003c0$.\nSince $X>0>Y$, the variables are not all equal. By the identity $X^3+Y^3+Z^3-3XYZ=\\frac{1}{2}(X+Y+Z)((X-Y)^2+(Y-Z)^2+(Z-X)^2)$, it suffices to show the left side is negative.\nSubstitute and use $c^3=a^3+b^3$:\n$343(a^3+b^3)^2-216(a+b)^3(a^3+b^3)-(a^2+b^2-6ab)^3-126(a^3+b^3)(a+b)(a^2+b^2-6ab)$\n$=-a^2b^2(129a^2-254ab+129b^2)=-a^2b^2(129(a-b)^2+4ab)\u003c0$. This proves the claim.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label INMO-2009.","solution_note":null},{"id":81,"uid":"ineq-ch05-ex5-q03","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 5 - INMO Previous Year Questions","question_no":3,"part_no":null,"page":25,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $x,y,z$ are positive real numbers, prove that $(x+y+z)^2(yz+zx+xy)^2\\le3(y^2+yz+z^2)(z^2+zx+x^2)(x^2+xy+y^2)$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Observe that $x^2+xy+y^2=\\frac{3}{4}(x+y)^2+\\frac{1}{4}(x-y)^2\\ge\\frac{3}{4}(x+y)^2$, and similarly for the other pairs.\nThe right side is therefore at least $\\frac{81}{64}(x+y)^2(y+z)^2(z+x)^2$. It suffices to prove $8(x+y+z)(xy+yz+zx)\\le9(x+y)(y+z)(z+x)$.\nUsing $(x+y)(y+z)(z+x)=(x+y+z)(xy+yz+zx)-xyz$, this is equivalent to $(x+y)(y+z)(z+x)\\ge8xyz$, which follows by multiplying $x+y\\ge2\\sqrt{xy}$ and its cyclic analogues.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label INMO-2007.","solution_note":null},{"id":82,"uid":"ineq-ch05-ex5-q04","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 5 - INMO Previous Year Questions","question_no":4,"part_no":null,"page":25,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $ABC$ be a triangle with sides $a,b,c$. Consider a triangle $A_1B_1C_1$ with sides equal to $a+\\frac{b}{2},b+\\frac{c}{2},c+\\frac{a}{2}$. Show that $[A_1B_1C_1]\\ge\\frac{9}{4}[ABC]$, where $[XYZ]$ denotes the area of triangle $XYZ$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"Set $a=q+r,b=r+p,c=p+q$, with $p,q,r>0$. The new lengths satisfy triangle inequalities because the three differences of sums of two lengths minus the third are positive combinations of $p,q,r$.\nHeron gives $16[ABC]^2=(a+b+c)(a+b-c)(b+c-a)(c+a-b)$. For the new triangle, $16[A_1B_1C_1]^2=\\frac{3}{16}(a+b+c)(-a+b+3c)(-b+c+3a)(-c+a+3b)$.\nSubstitute the tangent-length variables and simplify to get $\\frac{[ABC]^2}{[A_1B_1C_1]^2}=\\frac{16pqr}{3(2p+q)(2q+r)(2r+p)}$.\nBy AM-GM, $2p+q\\ge3\\sqrt[3]{p^2q}$, $2q+r\\ge3\\sqrt[3]{q^2r}$, $2r+p\\ge3\\sqrt[3]{r^2p}$. Multiplication yields $(2p+q)(2q+r)(2r+p)\\ge27pqr$.\nThus the ratio of squared areas is at most $\\frac{16}{81}$, and taking square roots proves the stated result. Equality requires $p=q=r$, equivalently $a=b=c$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label INMO-2003.","solution_note":null},{"id":83,"uid":"ineq-ch05-ex5-q05","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 5 - INMO Previous Year Questions","question_no":5,"part_no":null,"page":25,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"Let $x,y$ be positive reals such that $x+y=2$. Prove that $x^3y^3(x^3+y^3)\\le2$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"AM-GM gives $0\u003cxy\\le(\\frac{x+y}{2})^2=1$. Let $t=xy$.\n$x^3y^3(x^3+y^3)=t^3(x+y)((x+y)^2-3xy)=2t^3(4-3t)$.\nNow $1-t^3(4-3t)=(1-t)^2(3t^2+2t+1)\\ge0$. Hence the expression is at most 2, with equality at $t=1$, i.e. $x=y=1$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label INMO-2002.","solution_note":"The printed hint stops after rewriting the expression; the final polynomial factorization completes the proof."},{"id":84,"uid":"ineq-ch05-ex5-q06","book":"Inequalities","chapter":5,"day":null,"topic":"Inequalities","exercise":"Practice Exercise 5 - INMO Previous Year Questions","question_no":6,"part_no":null,"page":25,"source":null,"type":"subjective","passage_id":null,"passage":null,"question":"If $a,b,c$ are positive real numbers such that $abc=1$, then prove that $a^{b+c}b^{c+a}c^{a+b}\\le1$.","parts":[],"options":{},"columns":null,"table":null,"images":[],"answer":"Proved","solution":"The expression is symmetric. Assume $a\\ge b\\ge c$, implying $a\\ge1$ and $c\\le1$. Substitute $b=\\frac{1}{ac}$:\n$a^{b+c}b^{c+a}c^{a+b}=\\frac{a^{b+c}c^{a+b}}{a^{c+a}c^{c+a}}=a^{b-a}c^{b-c}=\\frac{c^{b-c}}{a^{a-b}}\\le1$.\nIndeed $b-c\\ge0$, $a-b\\ge0$, $c\\le1$, and $a\\ge1$.","solution_images":[],"status":"has answer","check_note":null,"answer_note":null,"question_note":"Original source label INMO-2001.","solution_note":null}]</script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const bank = JSON.parse(document.getElementById('question-data').textContent);
+    const filters = document.querySelector('.controls');
+    const search = document.getElementById('search');
+    const chapter = document.getElementById('chapter');
+    const exercise = document.getElementById('exercise');
+    const solutionToggle = document.getElementById('solutions');
+    let showSolutions = false;
+    const solutionOverrides = new Map();
+    const results = document.getElementById('questions');
+    const noteLabels = {
+      answer_note: 'Answer', question_note: 'Question', solution_note: 'Solution', check_note: 'Check',
+    };
+
+    function create(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function maths(node, source) {
+      const segments = String(source).split('$');
+      segments.forEach((segment, index) => {
+        if (index % 2 === 0) {
+          node.append(document.createTextNode(segment));
+          return;
+        }
+        const span = create('span');
+        try {
+          if (segments.length % 2 === 0) throw new Error('Unclosed math delimiter');
+          const formula = node.closest('.stem') && /\\frac\b/.test(segment)
+            ? '\\displaystyle ' + segment
+            : segment;
+          window.katex.render(formula, span, { throwOnError: true, strict: false });
+        } catch (error) {
+          span.className = 'katex-error';
+          span.textContent = segment;
+          console.error(error);
+        }
+        node.append(span);
+      });
+      return node;
+    }
+
+    function appendSourceImages(container, paths, question, label, summary) {
+      if (!paths.length) return;
+      const sourceImages = create('details', 'notes source-images');
+      sourceImages.append(create('summary', '', summary), ...diagrams(paths, question, label));
+      container.append(sourceImages);
+    }
+
+    function diagrams(paths, question, label) {
+      return paths.map((path, i) => {
+        if (!readyImages.has(path)) return create('p', 'figure-missing', label + ' image ' + (i + 1) + ' was not included with the import.');
+        const image = create('img', 'figure');
+        image.src = path;
+        image.loading = 'lazy';
+        image.alt = label + ' image ' + (i + 1) + ' for question ' + question.question_no + ' in ' + question.exercise;
+        const link = create('a', 'figure-link');
+        link.href = path;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.append(image);
+        const wrapper = create('div', 'diagram-wrap');
+        wrapper.append(link);
+        return wrapper;
+      });
+    }
+
+    function dataTable(headers, rows, footnote) {
+      const region = create('div', 'table-wrap');
+      const table = create('table');
+      const headRow = table.createTHead().insertRow();
+      for (const header of headers) {
+        const th = maths(create('th'), header);
+        th.scope = 'col';
+        headRow.append(th);
+      }
+      const body = table.createTBody();
+      for (const cells of rows) {
+        const row = body.insertRow();
+        for (const cell of cells) maths(row.insertCell(), cell);
+      }
+      region.append(table);
+      if (footnote) region.append(maths(create('p', 'caption-2'), footnote));
+      return region;
+    }
+
+    function card(question) {
+      const article = create('article', 'card');
+      article.id = question.uid;
+
+      const badgeRow = create('div', 'badges-row');
+      const badges = create('div', 'badges');
+      for (const label of [question.topic, question.exercise]) {
+        badges.append(create('span', 'pill', label));
+      }
+      badges.append(create('span', 'pill green', question.type));
+      if (question.source) badges.append(create('span', 'pill amber', question.source));
+      const jsonButton = create('button', 'json-btn', 'JSON');
+      jsonButton.type = 'button';
+      jsonButton.setAttribute('aria-expanded', 'false');
+      badgeRow.append(badges, jsonButton);
+      const metadata = [question.book, 'ID ' + question.id];
+      if (question.page !== null) metadata.push('Page ' + question.page);
+      article.append(badgeRow, create('p', 'card-meta', metadata.join(' · ')));
+
+      if (question.passage) {
+        const passage = create('section', 'passage');
+        passage.setAttribute('aria-label', 'Shared passage');
+        passage.append(maths(create('div', 'prose'), question.passage));
+        article.append(passage);
+      }
+      const stem = create('div', 'stem prose');
+      const number = create('a', 'qnum', 'Q' + question.question_no + (question.part_no ? ' · ' + question.part_no : '') + '.');
+      number.href = '#' + question.uid;
+      stem.append(number);
+      maths(stem, question.question);
+      for (const part of question.parts) stem.append(maths(create('p', 'prose'), part));
+      article.append(stem, ...diagrams(question.images, question, 'Question'));
+      if (question.table) {
+        article.append(dataTable(question.table.headers, question.table.rows, question.table.note));
+      }
+      if (question.columns) {
+        const left = Object.entries(question.columns.I);
+        const right = Object.entries(question.columns.II);
+        const rows = Array.from({length: Math.max(left.length, right.length)}, (_, i) =>
+          [left[i], right[i]].map(entry => entry ? '(' + entry[0] + ') ' + entry[1] : ''));
+        article.append(dataTable(['Column I', 'Column II'], rows));
+      }
+      if (Object.keys(question.options).length) {
+        const options = create('div', 'options');
+        const correct = typeof question.answer === 'string' ? question.answer.split(',') : [];
+        for (const [letter, value] of Object.entries(question.options)) {
+          const option = create('div', correct.includes(letter) ? 'opt correct prose' : 'opt prose');
+          option.append(create('span', 'opt-key', '(' + letter + ')'));
+          maths(option, value);
+          options.append(option);
+        }
+        article.append(options);
+      }
+
+      const footer = create('div', 'footer-row');
+      if (question.answer === null) {
+        footer.append(create('span', 'answer-unavailable', 'No saved answer'));
+      } else {
+        const answer = create('span', 'ans-label', 'Answer ');
+        answer.append(maths(create('span', 'ans-val prose'), String(question.answer)));
+        footer.append(answer);
+      }
+      article.append(footer);
+
+      const workedSolutionScans = question.solution_images;
+      if (question.solution || workedSolutionScans.length) {
+        const box = create('div', 'solution-box');
+        if (question.solution) box.append(maths(create('div', 'prose'), question.solution));
+        const diagramsOnly = workedSolutionScans.every(path => /-solution-diagram(?:-[0-9]+)?[.]png$/.test(path));
+        appendSourceImages(box, workedSolutionScans, question, 'Solution',
+          diagramsOnly ? 'View solution diagram' : 'View solution images');
+        const toggle = create('button', 'sol-toggle');
+        toggle.type = 'button';
+        function update(open) {
+          box.hidden = !open;
+          toggle.textContent = open ? 'Hide solution' : 'Show solution';
+          toggle.setAttribute('aria-expanded', String(open));
+        }
+        update(solutionOverrides.get(question.uid) ?? showSolutions);
+        toggle.addEventListener('click', () => {
+          const open = box.hidden;
+          solutionOverrides.set(question.uid, open);
+          update(open);
+        });
+        footer.append(toggle);
+        article.append(box);
+      }
+
+      const notes = Object.entries(noteLabels).filter(([field]) => question[field]);
+      if (notes.length) {
+        const details = create('details', 'notes');
+        details.append(create('summary', '', 'Review notes'));
+        for (const [key, label] of notes) {
+          const line = create('p', 'prose');
+          line.append(create('strong', '', label + ' · '));
+          maths(line, question[key]);
+          details.append(line);
+        }
+        article.append(details);
+      }
+
+      const raw = create('pre', 'json-box');
+      raw.hidden = true;
+      jsonButton.addEventListener('click', () => {
+        raw.hidden = !raw.hidden;
+        jsonButton.setAttribute('aria-expanded', String(!raw.hidden));
+        if (!raw.hidden) raw.textContent = JSON.stringify(question, null, 2);
+      });
+      article.append(raw);
+      return article;
+    }
+
+    const pageSize = 30;
+    const count = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    const pagers = [...document.querySelectorAll('.pager')];
+    const indexed = bank.map(item => ({
+      item,
+      searchable: [item.topic, item.exercise, item.question, item.passage, item.uid,
+        'id ' + item.id, 'page ' + item.page, 'question ' + item.question_no].join(' ').toLowerCase(),
+    }));
+    let matching = [];
+    let currentPage = 0;
+
+    const chapters = new Map(bank.map(item => [item.chapter, item.topic]));
+    const readyImages = new Set(["images/ineq-ch05-ex2-q27-solution-diagram-01.png", "images/ineq-ch05-ex4-q07-solution-diagram-01.png", "images/ineq-ch05-ex4-q09-solution-diagram-01.png", "images/ineq-ch05-ex4-q11-solution-diagram-01.png", "images/ineq-ch05-ex4-q17-solution-diagram-01.png"]);
+    for (const [number, topic] of chapters) {
+      const option = create('option', '', number === null ? topic : 'Chapter ' + number + ' · ' + topic);
+      option.value = number === null ? 'miscellaneous' : String(number);
+      chapter.append(option);
+    }
+
+    function fillExercises(items) {
+      const selected = exercise.value;
+      const labels = [...new Set(items.map(({ item }) => item.exercise))];
+      exercise.replaceChildren(create('option', '', 'All exercises'));
+      exercise.options[0].value = '';
+      for (const label of labels) exercise.append(create('option', '', label));
+      exercise.value = labels.includes(selected) ? selected : '';
+    }
+
+    function render() {
+      const start = currentPage * pageSize;
+      const end = Math.min(start + pageSize, matching.length);
+      results.replaceChildren(...matching.slice(start, end).map(({ item }) => card(item)));
+      const total = matching.length.toLocaleString('en');
+      count.textContent = matching.length === 1 ? 'Showing 1 question' : matching.length ? 'Showing ' + (start + 1) + '–' + end + ' of ' + total + ' questions' : '0 questions';
+      empty.hidden = matching.length > 0;
+      for (const pager of pagers) {
+        pager.hidden = matching.length <= pageSize;
+        pager.querySelector('[data-page="previous"]').disabled = currentPage === 0;
+        pager.querySelector('[data-page="next"]').disabled = end === matching.length;
+        pager.querySelector('[data-page-label]').textContent =
+          'Page ' + (currentPage + 1) + ' of ' + Math.ceil(matching.length / pageSize);
+      }
+    }
+
+    function applyFilters(targetUid) {
+      const chapterItems = indexed.filter(({ item }) => !chapter.value || (chapter.value === 'miscellaneous' ? item.chapter === null : Number(chapter.value) === item.chapter));
+      fillExercises(chapterItems);
+      const query = search.value.trim().toLowerCase();
+      matching = chapterItems.filter(({ item, searchable }) =>
+        (!query || searchable.includes(query)) && (!exercise.value || exercise.value === item.exercise));
+      const target = targetUid ? matching.findIndex(({ item }) => item.uid === targetUid) : -1;
+      currentPage = target < 0 ? 0 : Math.floor(target / pageSize);
+      render();
+    }
+
+    function revealLinkedQuestion() {
+      const uid = location.hash.slice(1);
+      if (!uid || uid === 'questions') return false;
+      if (document.getElementById(uid)) return true;
+      const entry = indexed.find(({ item }) => item.uid === uid);
+      if (!entry) return false;
+      search.value = chapter.value = exercise.value = '';
+      applyFilters(uid);
+      document.getElementById(uid)?.scrollIntoView();
+      return true;
+    }
+
+    for (const pager of pagers) {
+      pager.addEventListener('click', event => {
+        const button = event.target.closest('button[data-page]');
+        if (!button || button.disabled) return;
+        currentPage += button.dataset.page === 'next' ? 1 : -1;
+        render();
+        results.focus();
+      });
+    }
+    solutionToggle.addEventListener('click', () => {
+      showSolutions = !showSolutions;
+      solutionOverrides.clear();
+      solutionToggle.classList.toggle('active-green', showSolutions);
+      solutionToggle.setAttribute('aria-pressed', String(showSolutions));
+      solutionToggle.textContent = showSolutions ? 'Hide solutions' : 'Show solutions';
+      render();
+    });
+    document.getElementById('export').addEventListener('click', () => {
+      const rows = bank;
+      const blob = new Blob([JSON.stringify(rows, null, 2) + '\n'], { type: 'application/json' });
+      const address = URL.createObjectURL(blob);
+      const download = create('a');
+      download.download = 'inequalities-questions.json';
+      download.href = address;
+      document.body.append(download);
+      download.click();
+      download.remove();
+      setTimeout(() => URL.revokeObjectURL(address), 1000);
+    });
+
+    filters.addEventListener('submit', event => event.preventDefault());
+    filters.addEventListener('input', () => applyFilters());
+    window.addEventListener('hashchange', revealLinkedQuestion);
+    if (!revealLinkedQuestion()) applyFilters();
+  });
+</script>
+</body>
+</html>
